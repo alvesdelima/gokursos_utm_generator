@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gokursos · UTM Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Epilogue:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F0F7FF;
+  --surface: #FFFFFF;
+  --surface2: #E3F0FF;
+  --border: #C8DFFF;
+  --text: #0A1628;
+  --muted: #5A7090;
+  --orange: #0090FF;
+  --orange-light: #E8F4FF;
+  --orange-border: #B3D9FF;
+  --green: #0070CC;
+  --green-light: #E8F4FF;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Epilogue', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+/* LAYOUT */
+.page { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+
+/* HEADER */
+.header { margin-bottom: 48px; }
+.header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-box {
+  width: 32px; height: 32px;
+  background: var(--orange);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--sans);
+  font-weight: 800; font-size: 16px;
+  color: white;
+}
+.brand-name { font-weight: 700; font-size: 18px; }
+.brand-name span { color: var(--orange); }
+.badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--orange-light);
+  border: 1px solid var(--orange-border);
+  color: var(--orange);
+  padding: 4px 10px;
+  border-radius: 100px;
+  letter-spacing: 0.5px;
+}
+h1 {
+  font-family: var(--sans);
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+h1 em { color: var(--orange); font-style: normal; }
+.header p { color: var(--muted); font-size: 15px; margin-top: 10px; line-height: 1.6; max-width: 560px; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title span { font-size: 16px; }
+
+/* FORM */
+.field { margin-bottom: 18px; }
+.field:last-child { margin-bottom: 0; }
+label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.label-hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  background: var(--surface2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+select, input[type="text"], input[type="url"] {
+  width: 100%;
+  height: 42px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 0 14px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A7570' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+select:focus, input:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(232,77,14,0.1);
+}
+input[type="text"].has-value, input[type="url"].has-value, select.has-value {
+  border-color: #C5C0B8;
+  background: white;
+}
+.field-custom { display: none; margin-top: 8px; }
+.field-custom.visible { display: block; }
+
+/* PREVIEW CARD */
+.preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 24px;
+}
+.preview-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preview-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 8px;
+}
+.preview-title span { font-size: 15px; }
+.btn-copy {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--orange);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-copy:hover { background: #C93E07; }
+.btn-copy:active { transform: scale(0.97); }
+.btn-copy.copied { background: #1A7A4A; }
+
+.preview-body { padding: 20px 24px; }
+.url-display {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.8;
+  word-break: break-all;
+  color: var(--muted);
+  min-height: 48px;
+}
+.url-base { color: var(--text); font-weight: 600; }
+.url-param { color: var(--orange); }
+.url-value { color: #1A5CA0; }
+.url-amp { color: var(--muted); }
+.url-empty { color: #C5C0B8; font-style: italic; }
+
+/* PARAMS TABLE */
+.params-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-size: 13px;
+}
+.params-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.params-table th:first-child { border-radius: 8px 0 0 0; }
+.params-table th:last-child { border-radius: 0 8px 0 0; }
+.params-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.params-table tr:last-child td { border-bottom: none; }
+.params-table tr:hover td { background: var(--bg); }
+.param-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--orange);
+  white-space: nowrap;
+}
+.param-value-preview {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #1A5CA0;
+  font-weight: 600;
+}
+.param-desc { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+/* RULES */
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 24px; }
+.rule-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+.rule-icon { font-size: 20px; margin-bottom: 10px; }
+.rule-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.rule-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* REFERENCE TABLE */
+.ref-section { margin-top: 40px; }
+.ref-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ref-title span { font-size: 16px; }
+
+.ref-block { margin-bottom: 24px; }
+.ref-block-title {
+  font-size: 12px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.tag-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.ref-tag {
+  display: flex; align-items: center; gap: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.ref-tag-key {
+  padding: 6px 10px;
+  background: var(--surface2);
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  font-weight: 600;
+}
+.ref-tag-val {
+  padding: 6px 10px;
+  color: var(--orange);
+  font-weight: 600;
+}
+
+/* TOAST */
+#toast {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  background: var(--text);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: all 0.25s;
+  pointer-events: none;
+  z-index: 999;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* DIVIDER */
+.section-sep { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.card, .preview-card { animation: fadeIn 0.35s ease both; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-box">G</div>
+        <div class="brand-name">Go<span>Kursos</span></div>
+      </div>
+      <div class="badge">UTM Generator v1</div>
+    </div>
+    <h1>Gerador de <em>UTMs</em> Padronizadas</h1>
+    <p>Preencha os campos abaixo e gere links rastreados no padrão da equipe. Relatórios limpos, sem surpresas.</p>
+  </div>
+
+  <!-- REGRAS -->
+  <div style="margin-bottom:32px;">
+    <div class="ref-title"><span>📐</span> Regras do Padrão</div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="rule-icon">🔡</div>
+        <div class="rule-title">Sempre minúsculo</div>
+        <div class="rule-desc">Todos os valores em <strong>letras minúsculas</strong>. "Meta" e "meta" são fontes diferentes no GA4.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🔗</div>
+        <div class="rule-title">Underscore, não espaço</div>
+        <div class="rule-desc">Use <strong>_</strong> para separar palavras. Nunca espaço, hífen ou ponto em valores de UTM.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">📅</div>
+        <div class="rule-title">Data no campaign (se ad-hoc)</div>
+        <div class="rule-desc">Para campanhas temporárias adicione <strong>_jan25</strong> no final. Ex: <code>lancamento_jan25</code>.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🚫</div>
+        <div class="rule-title">Nunca inventar valores</div>
+        <div class="rule-desc">Use apenas os valores da lista ou registre um novo antes. Valores livres = relatório fragmentado.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">📋</div>
+        <div class="rule-title">utm_term só para segmento</div>
+        <div class="rule-desc">Não usar utm_term para palavras-chave pagas (isso é automático). Use para <strong>audiência</strong> da campanha.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">✅</div>
+        <div class="rule-title">Testar antes de publicar</div>
+        <div class="rule-desc">Cole a URL no navegador, verifique se abre e se os parâmetros aparecem no GA4 em tempo real.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATOR -->
+  <div class="two-col">
+
+    <!-- LEFT: URL + Source/Medium -->
+    <div class="card">
+      <div class="card-title"><span>🔗</span> Destino & Canal</div>
+
+      <div class="field">
+        <label>URL de Destino <span class="label-hint">obrigatório</span></label>
+        <input type="url" id="url" placeholder="https://gokursos.com.br/curso-xxx" oninput="generate()">
+      </div>
+
+      <div class="field">
+        <label>Canal <span class="label-hint">utm_source</span></label>
+        <select id="source" onchange="generate()">
+          <option value="">— Selecione —</option>
+          <option value="meta">meta</option>
+          <option value="google">google</option>
+          <option value="tiktok">tiktok</option>
+          <option value="pinterest">pinterest</option>
+          <option value="linkedin">linkedin</option>
+          <option value="rd_station">rd_station</option>
+          <option value="peixe30">peixe30</option>
+          <option value="instagram">instagram</option>
+          <option value="youtube">youtube</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Mídia <span class="label-hint">utm_medium</span></label>
+        <select id="medium" onchange="generate()">
+          <option value="">— Selecione —</option>
+          <option value="organico">organico</option>
+          <option value="email">email</option>
+          <option value="pago">pago</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RIGHT: Campaign / Content / Term -->
+    <div class="card">
+      <div class="card-title"><span>🎯</span> Campanha & Criativo</div>
+
+      <div class="field">
+        <label>Campanha <span class="label-hint">utm_campaign</span></label>
+        <select id="campaign" onchange="generate()">
+          <option value="">— Selecione —</option>
+          <option value="semana_consumidor">semana_consumidor</option>
+          <option value="perene">perene</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Conteúdo / Criativo <span class="label-hint">utm_content</span></label>
+        <input type="text" id="content" placeholder="ex: video_depoimento, banner_oferta..." oninput="generate()">
+      </div>
+
+      <div class="field">
+        <label>Segmentação <span class="label-hint">utm_term · opcional</span></label>
+        <input type="text" id="term" placeholder="ex: lookalike_1pct, retargeting_7dias..." oninput="generate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-card">
+    <div class="preview-header">
+      <div class="preview-title"><span>✨</span> URL Gerada</div>
+      <button class="btn-copy" id="copyBtn" onclick="copyUrl()">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copiar URL
+      </button>
+    </div>
+    <div class="preview-body">
+      <div class="url-display" id="urlDisplay">
+        <span class="url-empty">Preencha os campos acima para gerar a URL…</span>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+</div>
+
+<div id="toast">✅ URL copiada!</div>
+
+<script>
+function getVal(id) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  return sanitize(el.value.trim ? el.value.trim() : el.value);
+}
+
+function sanitize(str) {
+  return str.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_\-\.]/g, '');
+}
+
+function generate() {
+  const base = document.getElementById('url').value.trim();
+  const source = getVal('source');
+  const medium = getVal('medium');
+  const campaign = getVal('campaign');
+  const content = getVal('content');
+  const term = getVal('term');
+
+  const params = [];
+  if (source) params.push(['utm_source', source]);
+  if (medium) params.push(['utm_medium', medium]);
+  if (campaign) params.push(['utm_campaign', campaign]);
+  if (content) params.push(['utm_content', content]);
+  if (term) params.push(['utm_term', term]);
+
+  const display = document.getElementById('urlDisplay');
+
+  if (!base && params.length === 0) {
+    display.innerHTML = '<span class="url-empty">Preencha os campos acima para gerar a URL…</span>';
+    return;
+  }
+
+  let fullUrl = base || '[url-de-destino]';
+  let html = `<span class="url-base">${escHtml(fullUrl)}</span>`;
+
+  if (params.length > 0) {
+    const sep = fullUrl.includes('?') ? '&' : '?';
+    html += `<span class="url-amp">${sep}</span>`;
+    params.forEach(([k, v], i) => {
+      if (i > 0) html += `<span class="url-amp">&</span>`;
+      html += `<span class="url-param">${k}</span><span class="url-amp">=</span><span class="url-value">${escHtml(v)}</span>`;
+    });
+    fullUrl += sep + params.map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  }
+
+  display.innerHTML = html;
+  display.dataset.url = fullUrl;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyUrl() {
+  const display = document.getElementById('urlDisplay');
+  const url = display.dataset.url;
+  if (!url || url === '[url-de-destino]') return;
+
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copiado!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar URL`;
+    }, 2500);
+
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  });
+}
+</script>
+</body>
+</html>
